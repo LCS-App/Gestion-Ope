@@ -42,6 +42,22 @@ main{max-width:1200px;margin:0 auto;padding:16px 14px 60px}
 .tag{display:inline-block;border-radius:999px;padding:2px 10px;font-size:11.5px;font-weight:800;margin-top:4px;margin-right:4px}
 .tag.abs{background:#F8D9D5;color:var(--red)}.tag.rep{background:#DCEBF7;color:#134B72}.tag.close{background:#E6E6E4;color:var(--g)}
 .row.gone .h,.row.gone .s b{text-decoration:line-through;color:var(--g)}
+.sh{display:grid;grid-template-columns:50px minmax(0,1fr);gap:10px;padding:10px 14px;border-top:1px solid rgba(0,0,0,.07)}
+.sh .tm{font-variant-numeric:tabular-nums;line-height:1.2;padding-top:1px}
+.sh .tm b{display:block;font-size:15px;font-weight:800}
+.sh .tm span{display:block;font-size:12px;font-weight:600;color:var(--g);margin-top:2px}
+.sh .bd{border-left:3px solid var(--green);padding-left:10px;min-width:0}
+.sh .st{font-size:13px;font-weight:700;letter-spacing:.01em;line-height:1.3;overflow-wrap:anywhere}
+.sh .ag{display:flex;align-items:center;gap:5px;font-size:12.5px;color:var(--g);margin-top:3px}
+.sh .ag svg{width:13px;height:13px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.sh .stt{font-size:12.5px;font-weight:700;margin-top:4px;line-height:1.3}
+.sh.rep .bd{border-left-color:var(--blue)}
+.sh.gone .bd{border-left-color:var(--red)}.sh.gone .tm b{text-decoration:line-through;color:var(--g)}.sh.gone .st{color:var(--g)}
+.sh.gone .stt{color:var(--red)}.sh.gone.covered .stt{color:var(--blue)}
+.sh.cl .bd{border-left-color:var(--gl)}.sh.cl .tm b,.sh.cl .st{color:var(--g)}.sh.cl .stt{color:var(--g)}
+.sh .tag{margin-top:5px}
+.part{font-size:10.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--g);padding:8px 14px 0;border-top:1px solid rgba(0,0,0,.07)}
+.part+.sh{border-top:0;padding-top:6px}
 .empty{padding:12px 14px;color:var(--g);font-size:13.5px;border-top:1px solid rgba(0,0,0,.07)}
 .msg{text-align:center;padding:50px 20px}
 .msg h2{font:800 26px var(--disp);margin:0 0 10px}
@@ -90,7 +106,7 @@ main{max-width:1200px;margin:0 auto;padding:16px 14px 60px}
     <div id="detail"></div>
     <div id="modal"></div>
   </div>
-<div style="text-align:center;font-size:11.5px;color:var(--g);margin-top:24px">Version du 21/10 09:36</div>
+<div style="text-align:center;font-size:11.5px;color:var(--g);margin-top:24px">Version du 01/12 14:05</div>
 </main>
 <script>
 const CFG={clientId:'99c4bf43-6e9f-4b9d-839c-eab0e1716357',authority:'https://login.microsoftonline.com/4dffba4f-a634-4907-bf2a-a4e013bbf6d3',dv:'https://orgfad8e0a9.crm12.dynamics.com'};
@@ -260,8 +276,32 @@ function renderMonth(){
      +'<button class="btn ghost" style="margin-top:14px;padding:8px 18px;min-height:38px;font-size:13px" onclick="closeShift()">Fermer</button></div></div></div></div>'}
   $('modal').innerHTML=md;
   $('detail').innerHTML='<div class="card" style="padding:0;overflow:hidden"><div class="dh" style="flex-direction:row;justify-content:space-between;align-items:baseline;background:var(--y)">'+JF[(d.getDay()+6)%7]+' <span style="color:#000">'+d.toLocaleDateString('fr-FR',{day:'numeric',month:'long'})+'</span></div>'
-   +(rows.length?rows.map(({a,it})=>'<div class="row'+(it.abs?' gone':'')+'" style="flex-direction:row;gap:14px;align-items:flex-start"><div class="h" style="min-width:96px">'+esc(it.debut)+'–'+esc(it.fin)+'</div><div class="s"><b>'+esc(D.sites[it.siteId]||'Site')+'</b>'+(multi?'<div class="n">'+esc(a.nom)+'</div>':'')
-     +(it.abs?'<span class="tag abs">'+esc(it.abs)+'</span>'+(it.by?'<span class="tag rep">Remplacé par '+esc(it.by)+'</span>':''):'')+(it.rep?'<span class="tag rep">Remplacement de '+esc(it.rep)+'</span>':'')+(it.closed?'<span class="tag close">Site fermé</span>':'')+(it.nature?'<span class="tag close">'+esc(it.nature)+'</span>':'')+'</div></div>').join(''):'<div class="empty">Pas de créneau</div>')+'</div>';
+   +dayList(rows,multi)+'</div>';
+}
+/* Nom de site tel que saisi (sigles et marques : pas de changement de casse automatique) */
+function siteNice(id){return D.sites[id]||'Site'}
+const ICO_AG='<svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4.5 20a7.5 7.5 0 0115 0"/></svg>';
+function shiftRow(a,it,multi){
+  const cls=it.abs?' gone'+(it.by?' covered':''):it.rep?' rep':it.closed?' cl':'';
+  let stt='';
+  if(it.abs)stt=esc(it.abs)+(it.by?' · remplacé·e par '+esc(it.by):' · non remplacé·e');
+  else if(it.rep)stt='<span style="color:var(--blue)">Remplacement de '+esc(it.rep)+'</span>';
+  else if(it.closed)stt='Site fermé';
+  return '<div class="sh'+cls+'"><div class="tm"><b>'+esc(it.debut)+'</b><span>'+esc(it.fin)+'</span></div><div class="bd"><div class="st">'+esc(siteNice(it.siteId))+'</div>'
+   +(multi?'<div class="ag">'+ICO_AG+'<span>'+esc(a.nom)+'</span></div>':'')
+   +(stt?'<div class="stt">'+stt+'</div>':'')
+   +(it.nature?'<span class="tag close">'+esc(it.nature)+'</span>':'')+'</div></div>';
+}
+/* Liste d'un jour, avec intertitres Matin / Après-midi quand les deux existent */
+function dayList(rows,multi){
+  if(!rows.length)return '<div class="empty">Pas de créneau</div>';
+  const am=r=>mins(r.it.debut)<13*60,both=rows.some(am)&&rows.some(r=>!am(r));
+  let h='',cur=null;
+  rows.forEach(({a,it})=>{
+    if(both){const p=am({it})?'Matin':'Après-midi';if(p!==cur){cur=p;h+='<div class="part">'+p+'</div>'}}
+    h+=shiftRow(a,it,multi);
+  });
+  return h;
 }
 function renderWeek(){
   const end=new Date(weekStart.getFullYear(),weekStart.getMonth(),weekStart.getDate()+4),f=d=>d.toLocaleDateString('fr-FR',{day:'numeric',month:'short'});
@@ -273,12 +313,7 @@ function renderWeek(){
     let rows=[];ags.forEach(a=>dayItems(a,d).forEach(it=>rows.push({a,it})));
     rows.sort((x,y)=>mins(x.it.debut)-mins(y.it.debut));
     html+='<div class="day'+(ymd(d)===today?' today':'')+'"><div class="dh">'+JF[i]+'<span>'+d.toLocaleDateString('fr-FR',{day:'numeric',month:'long'})+'</span></div>'
-     +(rows.length?rows.map(({a,it})=>'<div class="row'+(it.abs?' gone':'')+'"><div class="h">'+esc(it.debut)+'–'+esc(it.fin)+'</div><div class="s"><b>'+esc(D.sites[it.siteId]||'Site')+'</b>'
-       +(multi?'<div class="n">'+esc(a.nom)+'</div>':'')
-       +(it.abs?'<span class="tag abs">'+esc(it.abs)+'</span>'+(it.by?'<span class="tag rep">Remplacé par '+esc(it.by)+'</span>':''):'')
-       +(it.rep?'<span class="tag rep">Remplacement de '+esc(it.rep)+'</span>':'')
-       +(it.closed?'<span class="tag close">Site fermé</span>':'')
-       +(it.nature?'<span class="tag close">'+esc(it.nature)+'</span>':'')+'</div></div>').join(''):'<div class="empty">Pas de créneau</div>')+'</div>';
+     +dayList(rows,multi)+'</div>';
   }
   $('days').innerHTML=html;
 }
