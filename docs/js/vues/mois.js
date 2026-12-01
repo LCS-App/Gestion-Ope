@@ -184,7 +184,7 @@ function renderMois(){
       <div class="legend-popover-title">Code couleur</div>
       <div class="legend-row"><span class="legend-swatch" style="background:#3E9A69"></span>En poste</div>
       <div class="legend-row"><span class="legend-swatch" style="background:#3B84C4"></span>Remplacement</div>
-      <div class="legend-row"><span class="legend-swatch" style="background:#ECECEA"></span>Absence — aucune action</div>
+      <div class="legend-row"><span class="legend-swatch" style="background:#ECECEA"></span>Absence — sans besoin de remplacement</div>
       <div class="legend-row"><span class="legend-swatch" style="background:#F6C9C1"></span>Absence à remplacer</div>
       <div class="legend-row"><span class="legend-swatch" style="background:#FBE38C"></span>Absence traitée</div>
       <div class="legend-row"><span class="legend-swatch" style="background:#9A9C97"></span>Site fermé</div>
@@ -294,10 +294,11 @@ function openMoisPopup(agentId, ds){
   let body='';
   if(c.ab){
     const rep=c.ab.remplacantId?agentNom(c.ab.remplacantId):null;
-    body+=`<div style="background:var(--red-light);border:1px solid rgba(226,109,99,.32);border-radius:var(--radius-sm);padding:11px 13px;margin-bottom:12px;font-size:12.5px">
-      <div style="font-weight:700;color:var(--red);margin-bottom:3px">Absent ce jour</div>
+    const needs=_absNeedsOn(c.ab, ds);
+    body+=`<div style="background:${needs?'var(--red-light)':'var(--bg)'};border:1px solid ${needs?'rgba(226,109,99,.32)':'var(--border)'};border-radius:var(--radius-sm);padding:11px 13px;margin-bottom:12px;font-size:12.5px">
+      <div style="font-weight:700;color:${needs?'var(--red)':'var(--text2)'};margin-bottom:3px">Absent ce jour</div>
       <div style="color:var(--text2)">Motif : ${_escH(c.ab.motif||'—')}</div>
-      <div style="color:var(--text2)">${rep?'Remplacé par <strong>'+_escH(rep.split(' ')[0])+'</strong>':'Sans remplaçant'}</div>
+      <div style="color:var(--text2)">${rep?'Remplacé par <strong>'+_escH(rep.split(' ')[0])+'</strong>':(needs?'Sans remplaçant':'Sans besoin de remplacement')}</div>
     </div>`;
   }
   const shifts=[];
@@ -322,9 +323,8 @@ function openMoisPopup(agentId, ds){
       <div style="display:flex;gap:8px;margin-top:14px">
         ${c.ab?absenceActionsHTML(c.ab.id,{day:ds}):''}
         <button class="btn btn-secondary btn-sm" style="flex:1" onclick="closeMoisPopup();openPanel('panel-agent-detail','${ag.id}')">Fiche agent</button>
-        ${c.ab?`<button class="btn btn-primary btn-sm" style="flex:1" onclick="closeMoisPopup();openPanel('panel-remplacer','${c.ab.id}')">Trouver un remplaçant</button>`:''}
+        ${c.ab&&c.ab.needsReplacement?`<button class="btn btn-primary btn-sm" style="flex:1" onclick="closeMoisPopup();openPanel('panel-remplacer','${c.ab.id}')">Trouver un remplaçant</button>`:''}
       </div>
     </div></div>`;
   document.body.insertAdjacentHTML('beforeend', html);
 }
-

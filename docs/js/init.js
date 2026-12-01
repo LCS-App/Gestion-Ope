@@ -8,8 +8,8 @@ window.addEventListener('DOMContentLoaded', function(){
     DEMO_MODE=true;
     showLoginScreen(false);
     if(iframed && location.hash!=='#demo'){ const b=document.getElementById('demo-banner'); if(b) b.style.display='block'; }
-    Promise.all(FILES.map(f => fetch('./data/'+f+'.json').then(r=>r.ok?r.json():[]).catch(()=>[])))
-      .then(res => { FILES.forEach((f,i)=>_cache[f]=res[i]||[]); if(!gs().length) seed(); migrateTournees(); migrateAgentTypes(); migrateNomPrenom(); _cliDemoSeed(); updateAbsenceBadge(); showView('planning'); });
+    demoLoad(); // jeu fictif réduit (js/core/demo-data.js), dates relatives à la semaine en cours
+    migrateTournees(); migrateAgentTypes(); migrateNomPrenom(); _cliDemoSeed(); updateAbsenceBadge(); demoInitUI(); showView('planning');
   } else {
     showLoginScreen(true);
   }

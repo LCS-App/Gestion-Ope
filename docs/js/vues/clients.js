@@ -18,52 +18,47 @@ async function _cliDvDel(table,id){
   if(DEMO_MODE) return;
   const m=await _dvMeta(table); await _dvReq('DELETE', m.set+'('+id+')');
 }
-/* Démo : clients fictifs rattachés aux sites de data/sites.json, dates relatives à aujourd'hui pour montrer les alertes */
+/* Démo : clients fictifs rattachés aux sites de core/demo-data.js, dates relatives à aujourd'hui pour montrer les alertes */
 function _cliDemoSeed(){
   const t=new Date(); t.setHours(12,0,0,0);
   const D=n=>_ymd(_addDays(t,n)), M=n=>{ const d=new Date(t); d.setMonth(d.getMonth()+n); return _ymd(d); };
   _dvCli.me={ lcs_responsableope:true }; _dvCli.noteOk=true;
-  _dvCli.filiales=[{id:'f-bdx',nom:'LCS Bordeaux'},{id:'f-lim',nom:'LCS Limoges'}];
+  _dvCli.filiales=[{id:'f-1',nom:'Agence Centre'},{id:'f-2',nom:'Agence Littoral'}];
   const C=[
-    ['c1','COMPAGNIE FIDUCIAIRE','12 rue Lafaurie de Monbadon, 33000 Bordeaux','f-bdx',M(-30),D(25),'Trimestriel',/^COMPAGNIE FIDUCIAIRE/],
-    ['c2','BORDEAUX MÉTROPOLE','Esplanade Charles de Gaulle, 33000 Bordeaux','f-bdx',M(-40),'','2x / an',/^BM —/],
-    ['c3','EAU DE BORDEAUX','91 rue Paulin, 33000 Bordeaux','f-bdx',M(-14),'','Trimestriel',/^EAU DE BORDEAUX/],
-    ['c4','MAIRIE DE CENON','1 avenue Carnot, 33150 Cenon','f-bdx',M(-8),D(50),'Annuel',/^MAIRIE DE CENON/],
-    ['c5','ITEAM','','f-lim',M(-2),'','Mensuel',/^ITEAM/],
-    ['c6','THALES','75-77 avenue Marcel Dassault, 33700 Mérignac','f-bdx',M(-24),'','Annuel',/^THALES$/],
-    ['c7','UBISOFT','2 rue Lucien Faure, 33000 Bordeaux','f-bdx',M(-6),'','Trimestriel',/^UBISOFT$/],
-    ['c8','AÉROPORT DE BORDEAUX','Cidex 40, 33700 Mérignac','f-bdx','','','À la demande',/^AÉROPORT/],
-    ['c9','MEXENS','31 allée de Chartres, 33000 Bordeaux','f-bdx',M(-36),D(-20),'Annuel',/^MEXENS$/],
+    ['c1','HORIZON ASSURANCES','12 quai des Armateurs, 33000 Bordeaux','f-1',M(-30),D(25),'Trimestriel',/^HORIZON ASSURANCES/],
+    ['c2','MÉTROPOLE DU LITTORAL','Place de la Mairie, Bordeaux','f-1',M(-40),'','2x / an',/^MÉTROPOLE —/],
+    ['c3','CAMPUS SAINT-LOUIS','2 allée des Érables, 33800 Bordeaux','f-1',M(-14),'','Trimestriel',/^CAMPUS SAINT-LOUIS/],
+    ['c4','DOMAINE DES CÈDRES','Route des Vignes, 33250 Pauillac','f-2',M(-8),D(50),'Annuel',/^DOMAINE DES CÈDRES/],
+    ['c5','AÉRO-PARC','Zone aéroportuaire, 33700 Mérignac','f-2','','','À la demande',/^AÉRO-PARC/],
+    ['c6','STUDIO LUMIÈRE','15 avenue des Quinconces, 33100 Bordeaux','f-1',M(-6),'','Trimestriel',/^STUDIO LUMIÈRE$/],
   ];
   _dvCli.clients=C.map(([id,nom,adresse,filiale,debut,fin,periodicite])=>({id,nom,adresse,filiale,debut,fin,periodicite}));
   C.forEach(([id,nom,,,,,,re])=>{ _dvClients[nom.toLowerCase()]=id; _dvClientNoms[id]=nom; gs().forEach(s=>{ if(re.test(s.nom)) s.client=nom; }); });
   const sid=re=>(gs().find(s=>re.test(s.nom))||{}).id||'';
   _dvCli.contacts=[
-    {id:'k1',clientId:'c1',siteG:'',nom:'Bertin',prenom:'Claire',fonction:'Responsable services généraux',mail:'c.bertin@cfiduciaire.fr',telport:'06 12 34 56 78',telfixe:'05 56 00 11 22'},
-    {id:'k2',clientId:'c1',siteG:sid(/PESSAC$/),nom:'Lopez',prenom:'Marc',fonction:'Office manager',mail:'m.lopez@cfiduciaire.fr',telport:'06 98 76 54 32',telfixe:''},
-    {id:'k3',clientId:'c2',siteG:'',nom:'Durand',prenom:'Sophie',fonction:'Cheffe de projet QVT',mail:'s.durand@bordeaux-metropole.fr',telport:'',telfixe:'05 56 99 84 84'},
-    {id:'k4',clientId:'c2',siteG:sid(/MERIADECK/),nom:'Nguyen',prenom:'Thomas',fonction:'Gestionnaire de site',mail:'t.nguyen@bordeaux-metropole.fr',telport:'07 11 22 33 44',telfixe:''},
-    {id:'k5',clientId:'c3',siteG:'',nom:'Martin',prenom:'Julie',fonction:'DRH adjointe',mail:'j.martin@eaudebordeaux.fr',telport:'06 45 67 89 01',telfixe:''},
-    {id:'k6',clientId:'c6',siteG:'',nom:'Rousseau',prenom:'Paul',fonction:'Facility manager',mail:'paul.rousseau@thalesgroup.com',telport:'06 22 44 66 88',telfixe:''},
-    {id:'k7',clientId:'c7',siteG:'',nom:'Petit',prenom:'Léa',fonction:'Happiness manager',mail:'lea.petit@ubisoft.com',telport:'',telfixe:'05 57 00 00 00'},
+    {id:'k1',clientId:'c1',siteG:'',nom:'Vidal',prenom:'Claire',fonction:'Responsable services généraux',mail:'c.vidal@exemple.fr',telport:'06 00 00 10 01',telfixe:'05 00 00 10 01'},
+    {id:'k2',clientId:'c1',siteG:sid(/ANNEXE$/),nom:'Perrin',prenom:'Marc',fonction:'Office manager',mail:'m.perrin@exemple.fr',telport:'06 00 00 10 02',telfixe:''},
+    {id:'k3',clientId:'c2',siteG:'',nom:'Colin',prenom:'Sophie',fonction:'Cheffe de projet QVT',mail:'s.colin@exemple.fr',telport:'',telfixe:'05 00 00 10 03'},
+    {id:'k4',clientId:'c2',siteG:sid(/MÉDIATHÈQUE$/),nom:'Nguyen',prenom:'Thomas',fonction:'Gestionnaire de site',mail:'t.nguyen@exemple.fr',telport:'06 00 00 10 04',telfixe:''},
+    {id:'k5',clientId:'c3',siteG:'',nom:'Martel',prenom:'Julie',fonction:'DRH adjointe',mail:'j.martel@exemple.fr',telport:'06 00 00 10 05',telfixe:''},
+    {id:'k6',clientId:'c6',siteG:'',nom:'Lemaire',prenom:'Léa',fonction:'Responsable des lieux',mail:'l.lemaire@exemple.fr',telport:'',telfixe:'05 00 00 10 06'},
   ];
   const AG=ga().filter(a=>!a.inactif).slice(0,3).map(a=>a.id), r=i=>AG[i%AG.length]||'';
   const N=(id,clientId,type,titre,date,participants,contenu,actions,lien)=>({ id,clientId,type,titre,date,participants,contenu,lien:lien||'',actions:actions||[] });
   const Ac=(id,libelle,i,echeance,fait)=>({ id,libelle,respId:r(i),echeance,fait:!!fait });
   _dvCli.notes=[
-    N('n1','c1','Bilan','Bilan trimestriel',M(-4),'Claire Bertin (client), Charlotte (LCS)',"## Points abordés\n- Satisfaction **globale très bonne**\n- Demande d'élargir les horaires du site de Pessac le vendredi\n\n> « Le service est devenu indispensable. »\n\n| Indicateur | Résultat |\n|---|---|\n| Présence | 98 % |\n| Réclamations | 0 |",
-      [Ac('a1',"Chiffrer l'extension d'horaires à Pessac",0,D(-10),false),Ac('a2','Envoyer le compte rendu au client',1,D(-12),true)]),
-    N('n2','c1','Réunion / CR','Point renouvellement du contrat',M(-1),'Claire Bertin, Marc Lopez (client), Charlotte (LCS)',"Le contrat arrive à échéance. Le client souhaite **renouveler** avec un site en plus.\n\n## Décisions\n- [x] Proposition de renouvellement sur 12 mois\n- [ ] Ajouter le site de Paludate\n- [ ] Revoir les conditions tarifaires",
+    N('n1','c1','Bilan','Bilan trimestriel',M(-4),'Claire Vidal (client), Inès (LCS)',"## Points abordés\n- Satisfaction **globale très bonne**\n- Demande d'élargir les horaires de l'annexe le vendredi\n\n> « Le service est devenu indispensable. »\n\n| Indicateur | Résultat |\n|---|---|\n| Présence | 98 % |\n| Réclamations | 0 |",
+      [Ac('a1',"Chiffrer l'extension d'horaires à l'annexe",0,D(-10),false),Ac('a2','Envoyer le compte rendu au client',1,D(-12),true)]),
+    N('n2','c1','Réunion / CR','Point renouvellement du contrat',M(-1),'Claire Vidal, Marc Perrin (client), Inès (LCS)',"Le contrat arrive à échéance. Le client souhaite **renouveler** avec un site en plus.\n\n## Décisions\n- [x] Proposition de renouvellement sur 12 mois\n- [ ] Ajouter un second site\n- [ ] Revoir les conditions tarifaires",
       [Ac('a3','Préparer la proposition de renouvellement',0,D(5),false)],'https://example.com/CR-renouvellement.pdf'),
-    N('n3','c1','Appel','Planning du vendredi',D(-3),'Marc Lopez (client)',"Appel pour décaler la permanence du vendredi de 9h à 10h pendant les travaux. *Validé.*",[]),
-    N('n4','c2','Bilan','Bilan semestriel',M(-5),'Sophie Durand (client), Jonathan (LCS)',"Bilan semestriel : 8 sites, retours positifs sur Mériadeck.",[]),
-    N('n5','c2','Note interne','',D(-20),'',"Interlocuteur à privilégier : **Thomas Nguyen** pour tout ce qui touche à Mériadeck.\nÉviter les appels après 17h.",[]),
-    N('n6','c3','Bilan','Bilan de démarrage',M(-1),'Julie Martin (client), Charlotte (LCS)',"Mise en place réussie sur les trois sites.",[]),
-    N('n7','c3','Réclamation / incident','Retard d\'accueil site Paulin',D(-6),'Julie Martin (client)',"Retard de **20 minutes** le matin du lundi, agent bloqué dans les transports. Client prévenu, remplacement organisé la fois suivante.",
+    N('n3','c1','Appel','Planning du vendredi',D(-3),'Marc Perrin (client)',"Appel pour décaler le passage du vendredi de 9h à 10h pendant les travaux. *Validé.*",[]),
+    N('n4','c2','Bilan','Bilan semestriel',M(-5),'Sophie Colin (client), Sacha (LCS)',"Bilan semestriel : 3 sites, retours positifs sur la médiathèque.",[]),
+    N('n5','c2','Note interne','',D(-20),'',"Interlocuteur à privilégier : **Thomas Nguyen** pour tout ce qui touche à la médiathèque.\nÉviter les appels après 17h.",[]),
+    N('n6','c3','Bilan','Bilan de démarrage',M(-1),'Julie Martel (client), Inès (LCS)',"Mise en place réussie sur le campus.",[]),
+    N('n7','c3','Réclamation / incident',"Retard d'accueil le lundi",D(-6),'Julie Martel (client)',"Retard de **20 minutes** le matin du lundi, agente bloquée dans les transports. Client prévenu, remplacement organisé la fois suivante.",
       [Ac('a4','Rappeler le client pour confirmer la solution',2,D(-4),true),Ac('a5',"Prévoir un remplaçant d'astreinte le lundi",1,D(7),false)]),
-    N('n8','c6','Bilan','Bilan annuel',D(9),'Paul Rousseau (client), Jonathan (LCS)','',[Ac('a6','Préparer les chiffres de fréquentation',0,D(7),false)]),
-    N('n9','c7','Bilan','',M(-2),'Léa Petit (client)','RAS.',[]),
-    N('n10','c7','Renouvellement / upsell','Offre petits-déjeuners',D(-15),'Léa Petit (client)',"Intérêt pour des petits-déjeuners mensuels. Devis à transmettre au pôle Animation.",[Ac('a7','Transmettre la demande à Valérie',2,D(-8),false)]),
+    N('n8','c6','Bilan','Bilan annuel',D(9),'Léa Lemaire (client), Sacha (LCS)','',[Ac('a6','Préparer les chiffres de fréquentation',0,D(7),false)]),
+    N('n9','c6','Renouvellement / upsell','Offre petits-déjeuners',D(-15),'Léa Lemaire (client)',"Intérêt pour des petits-déjeuners mensuels. Devis à transmettre au pôle Animation.",[Ac('a7','Transmettre la demande au pôle Animation',2,D(-8),false)]),
   ];
   Object.keys(_dvClientNoms).forEach(_cliSyncContacts);
 }
@@ -208,7 +203,7 @@ function _cliFicheOps(c){
 
   const abv=_cliCard('Absences & remplacements', '<span style="font-size:11px;color:var(--text3)">± 30 jours</span>',
     abs.length?abs.map(a=>{ const r=[...new Set([a.remplacantId,...Object.values(a.remplacants||{})].filter(Boolean))];
-      const st=r.length?{t:'Remplacé · '+r.map(agentNom).join(', '),k:'green'}:a.needsReplacement?{t:'Non remplacé',k:'red'}:{t:'Sans remplacement',k:''};
+      const st=r.length?{t:'Remplacé · '+r.map(agentNom).join(', '),k:'green'}:a.needsReplacement&&!a.ignored?{t:'Non remplacé',k:'red'}:{t:'Sans remplacement',k:''};
       return `<div class="cli-row clk" onclick="openPanel('panel-remplacer','${a.id}')">
         <div style="flex:1;min-width:0"><div class="cli-row-t">${_escH(agentNom(a.agentId))}</div>
         <div class="cli-row-s">${_dFr(a.dateDebut)}${a.dateFin&&a.dateFin!==a.dateDebut?' → '+_dFr(a.dateFin):''} · ${_CLI_MOT[a.motif]||'Autre'}</div></div>

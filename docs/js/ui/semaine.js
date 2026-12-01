@@ -4,11 +4,13 @@
 ═══════════════════════════════════════ */
 let weekStart=getMonday(new Date());
 
+function refreshWeekView(){ (currentView==='croise'?renderCroise:currentView==='profil'?renderProfil:renderPlanning)(); }
+
 function changeWeek(d){
   weekStart=new Date(weekStart); weekStart.setDate(weekStart.getDate()+d*7);
-  (currentView==='croise'?renderCroise:renderPlanning)();
+  refreshWeekView();
 }
-function goCurrentWeek(){ weekStart=getMonday(new Date()); (currentView==='croise'?renderCroise:renderPlanning)(); }
+function goCurrentWeek(){ weekStart=getMonday(new Date()); refreshWeekView(); }
 
 let weekPickerMonth=null;
 function closeWeekDatePicker(){
@@ -31,7 +33,7 @@ function openWeekDatePicker(){
 function shiftWeekPickerMonth(d){ weekPickerMonth.setMonth(weekPickerMonth.getMonth()+d); renderWeekDatePicker(); }
 function pickWeekDate(y,m,d){
   weekStart=getMonday(new Date(y,m,d));
-  (currentView==='croise'?renderCroise:renderPlanning)();
+  refreshWeekView();
   closeWeekDatePicker();
 }
 function renderWeekDatePicker(){
