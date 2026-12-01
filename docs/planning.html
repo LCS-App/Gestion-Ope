@@ -202,7 +202,7 @@ function init(){
 function persist(){if(email.indexOf('demo-')===0)return;try{localStorage.setItem(KEY(),JSON.stringify([...sel]))}catch(e){}}
 function togFilt(){filtOpen=!filtOpen;try{localStorage.setItem('lcs-planning-filt-open',filtOpen?'1':'0')}catch(e){}renderFilt()}
 function renderFilt(){
-  if(mine.length<2){$('filt').style.display='none';return}
+  if(mine.length<2){$('filt').style.display='none';return}$('filt').style.display='';
   const names=mine.filter(a=>sel.has(a.id)).map(a=>a.nom).join(', ')||'Aucun';
   $('filt').innerHTML='<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;cursor:pointer" onclick="togFilt()" role="button" tabindex="0"><div style="min-width:0"><b>Agents affichés</b>'+(filtOpen?'':'<div style="font-size:12.5px;color:var(--g);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px">'+esc(names)+'</div>')+'</div><span style="font-size:12.5px;color:var(--g);white-space:nowrap;display:flex;align-items:center;gap:8px"><span>'+sel.size+' sur '+mine.length+'</span><span style="display:inline-block;transition:transform .15s;transform:rotate('+(filtOpen?'180':'0')+'deg)">▾</span></span></div>'
    +(filtOpen?'<div style="margin-top:10px;font-size:12.5px;color:var(--g)"><a href="#" onclick="allSel(true);return false">Tous</a> · <a href="#" onclick="allSel(false);return false">Aucun</a></div>'
