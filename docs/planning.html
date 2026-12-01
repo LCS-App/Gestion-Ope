@@ -47,6 +47,7 @@ main{max-width:1200px;margin:0 auto;padding:16px 14px 60px}
 .msg h2{font:800 26px var(--disp);margin:0 0 10px}
 .demo{background:var(--y);text-align:center;font-size:12.5px;font-weight:800;padding:6px}
 #login{display:none}
+.who select{background:#fff;color:#000;border:none;border-radius:999px;padding:6px 12px;font:700 12.5px var(--font);max-width:60vw}.who label{display:flex;align-items:center;gap:8px;color:var(--gl)}
 .seg{display:flex;background:#fff;border:1px solid var(--gl);border-radius:999px;padding:3px;gap:2px;margin-bottom:14px;width:max-content}
 .seg button{border:none;background:transparent;border-radius:999px;padding:8px 20px;font-weight:700;font-size:13.5px;min-height:38px}
 .seg button.on{background:var(--y);font-weight:800}
@@ -109,7 +110,7 @@ const mins=t=>{const m=/(\d+):(\d+)/.exec(t||'');return m?(+m[1])*60+(+m[2]):0};
 /* ── Auth ── */
 (function(){
   let iframed=false;try{iframed=window.parent!==window}catch(e){iframed=true}
-  if(location.hash==='#demo'||iframed){startDemo();return}
+  if(location.hash==='#demo'||iframed){document.addEventListener('DOMContentLoaded',startDemo);return}
   const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/@azure/msal-browser@2.38.3/lib/msal-browser.min.js';
   s.onload=boot;s.onerror=()=>showLogin('Impossible de charger MSAL. Vérifiez votre connexion.');document.head.appendChild(s);
 })();
@@ -198,7 +199,7 @@ function init(){
   if(!sel.size)sel=new Set(mine.map(a=>a.id));
   selDay=ymd(new Date());$('app').style.display='block';renderFilt();renderDays();
 }
-function persist(){try{localStorage.setItem(KEY(),JSON.stringify([...sel]))}catch(e){}}
+function persist(){if(email.indexOf('demo-')===0)return;try{localStorage.setItem(KEY(),JSON.stringify([...sel]))}catch(e){}}
 function togFilt(){filtOpen=!filtOpen;try{localStorage.setItem('lcs-planning-filt-open',filtOpen?'1':'0')}catch(e){}renderFilt()}
 function renderFilt(){
   if(mine.length<2){$('filt').style.display='none';return}
@@ -282,19 +283,61 @@ function renderWeek(){
   $('days').innerHTML=html;
 }
 
-/* ── Démo ── */
-function startDemo(){
-  $('demo').style.display='block';email='demo@lcs.fr';$('who').textContent='demo@lcs.fr';
-  const ag=['Camille Durand','Malik Benali','Sophie Lefèvre','Julien Roux','Inès Martin','Paul Girard','Nora Haddad','Théo Blanc'].map((n,i)=>({id:'a'+i,nom:n,mails:['demo@lcs.fr']}));
-  const sites={s1:'Accueil Tour Atlantique',s2:'Chantier Bordeaux Nord',s3:'Siège Mérignac'};
-  const L=['Lun','Mar','Mer','Jeu','Ven'],af=[];
-  ag.forEach((a,i)=>af.push({id:'f'+i,agentId:a.id,siteId:'s'+(1+i%3),jours:L.slice(0,3+(i%3)),debut:['07:30','08:00','09:00','13:00'][i%4],fin:['15:30','16:00','17:30','21:00'][i%4],semaine:i===3?'A':'Toutes',dd:'',df:'',nature:''}));
-  const mo=ymd(monday(new Date())),t=new Date();t.setDate(t.getDate()+1);
-  D={agents:ag,sites,affec:af,absences:[{id:'x1',agentId:'a0',dd:mo,df:mo,motif:'Congés',remplId:'a1'}],rempl:[],except:[],ferm:[]};
-  mine=ag;selDay=ymd(new Date());$('app').style.display='block';
-  let saved=null;try{saved=JSON.parse(localStorage.getItem(KEY()))}catch(e){}
-  sel=new Set(saved?mine.filter(a=>saved.includes(a.id)).map(a=>a.id):mine.slice(0,2).map(a=>a.id));if(!sel.size)sel=new Set(mine.map(a=>a.id));
+/* ── Démo : jeu fictif réduit + choix du profil (aucune donnée réelle) ── */
+const DEMO_PROFILS=[
+  {id:'p1',label:"Agent d'accueil · poste fixe",ags:['a03']},
+  {id:'p2',label:"Agent d'accueil · semaines A/B",ags:['a05']},
+  {id:'p3',label:'Agent logistique · tournée',ags:['a10']},
+  {id:'p4',label:'Agent logistique · permanences',ags:['a11']},
+  {id:'p5',label:'Remplaçante multi-sites',ags:['a12']},
+  {id:'p6',label:'Plusieurs fiches (filtre « Agents affichés »)',ags:['a03','a04','a05','a07','a08','a09','a10','a11'],sel:['a03','a04','a07']}
+];
+function buildDemo(){
+  const mon=monday(new Date()),d=(w,j)=>ymd(new Date(mon.getFullYear(),mon.getMonth(),mon.getDate()+7*w+j));
+  const T5=['Lun','Mar','Mer','Jeu','Ven'];
+  const ag=[['a03','Camille','BERNARD'],['a04','Lucas','PETIT'],['a05','Manon','ROUX'],['a06','Hugo','FOURNIER'],['a07','Lina','GIRARD'],['a08','Nathan','MOREAU'],['a09','Pierre','LAMBERT'],['a10','Léa','GARCIA'],['a11','Malik','ROBIN'],['a12','Yasmine','CLÉMENT'],['a13','Adrien','FAURE']].map(([id,p,n])=>({id,nom:p+' '+n,mails:['demo@exemple.fr']}));
+  const sites={s01:'HORIZON ASSURANCES — SIÈGE',s02:'HORIZON ASSURANCES — ANNEXE',s03:'CAMPUS SAINT-LOUIS',s04:'DOMAINE DES CÈDRES',s05:'AÉRO-PARC TERMINAL',s06:'STUDIO LUMIÈRE',s07:'MÉTROPOLE — HÔTEL DE VILLE',s08:'MÉTROPOLE — PÔLE TECHNIQUE',s09:'MÉTROPOLE — MÉDIATHÈQUE'};
+  const af=(id,agentId,siteId,jours,debut,fin,semaine,nature)=>({id,agentId,siteId,jours,debut,fin,semaine:semaine||'Toutes',dd:'',df:'',nature:nature||''});
+  const affec=[
+    af('af01','a03','s01',T5,'08:30','12:30'),af('af02','a04','s01',T5,'13:30','17:30'),
+    af('af03','a05','s03',T5,'08:30','13:30','A'),af('af04','a06','s03',T5,'08:30','13:30','B'),
+    af('af05','a07','s03',T5,'13:30','17:30'),af('af06','a08','s06',T5,'08:30','15:30'),
+    af('af08','a09','s04',['Lun','Mar','Mer','Jeu'],'07:00','15:00'),
+    af('af09','a10','s07',['Lun'],'11:30','12:30','Toutes','Passage'),af('af10','a10','s08',['Mar'],'10:00','11:00','Toutes','Passage'),
+    af('af11','a10','s09',['Mer'],'12:00','13:00','Toutes','Passage'),af('af12','a10','s09',['Jeu'],'09:15','10:15','Toutes','Passage'),
+    af('af13','a10','s07',['Jeu'],'15:30','16:30','Toutes','Passage'),af('af14','a10','s08',['Ven'],'11:30','12:30','Toutes','Passage'),
+    af('af15','a11','s02',['Lun','Mer','Ven'],'09:00','09:45','Toutes','Passage'),
+    af('af16','a11','s05',['Lun'],'11:00','12:00','Toutes','Permanence'),af('af17','a11','s05',['Mar'],'11:00','13:00','Toutes','Permanence'),af('af18','a11','s05',['Jeu'],'14:00','16:00','Toutes','Permanence')
+  ];
+  const ab=(id,agentId,dd,df,motif)=>({id,agentId,dd,df,motif,remplId:''});
+  const absences=[
+    ab('ab01','a03',d(0,2),d(0,3),'Absence'),   // Camille : remplacée mer. (Yasmine) et jeu. (Adrien)
+    ab('ab02','a04',d(0,3),d(0,3),'Absence'),   // Lucas : sans remplaçant
+    ab('ab03','a08',d(0,2),d(0,2),'Formation'), // Nathan : remplacé par Adrien
+    ab('ab04','a07',d(1,1),d(1,3),'Absence')    // Lina (semaine prochaine) : remplacée mar. et jeu.
+  ];
+  const r=(absId,remplId,siteId,afId,date)=>({absId,remplId,siteId,afId,date});
+  const rempl=[r('ab01','a12','s01','af01',d(0,2)),r('ab01','a13','s01','af01',d(0,3)),r('ab03','a13','s06','af06',d(0,2)),r('ab04','a12','s03','af05',d(1,1)),r('ab04','a12','s03','af05',d(1,3))];
+  const except=[
+    {agentId:'a11',date:d(0,2),type:'mod',afId:'af15',siteId:'s02',debut:'09:30',fin:'10:15',nature:'Passage'}, // créneau décalé
+    {agentId:'a12',date:d(0,1),type:'add',afId:'',siteId:'s06',debut:'09:00',fin:'12:00',nature:''}               // renfort ponctuel
+  ];
+  const ferm=[{siteId:'s09',dd:d(0,3),df:d(0,3)}];
+  return{agents:ag,sites,affec,absences,rempl,except,ferm};
+}
+function demoApply(id){
+  const p=DEMO_PROFILS.find(x=>x.id===id)||DEMO_PROFILS[0];
+  email='demo-'+p.id;
+  mine=D.agents.filter(a=>p.ags.includes(a.id));
+  sel=new Set(p.sel||mine.map(a=>a.id));q='';selDay=ymd(new Date());selShift=null;
+  weekStart=monday(new Date());monthStart=new Date(new Date().getFullYear(),new Date().getMonth(),1);
   renderFilt();renderDays();
+}
+function startDemo(){
+  $('demo').style.display='block';$('demo').textContent='Données de démonstration — fictives · choisissez un profil en haut à droite';
+  $('who').innerHTML='<label>Profil <select id="dsel" onchange="demoApply(this.value)">'+DEMO_PROFILS.map(p=>'<option value="'+p.id+'">'+esc(p.label)+'</option>').join('')+'</select></label>';
+  D=buildDemo();$('app').style.display='block';
+  demoApply(DEMO_PROFILS[0].id);
 }
 </script>
 </body></html>

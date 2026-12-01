@@ -4,7 +4,7 @@
 ═══════════════════════════════════════ */
 let weekStart=getMonday(new Date());
 
-function refreshWeekView(){ (currentView==='croise'?renderCroise:currentView==='profil'?renderProfil:renderPlanning)(); }
+function refreshWeekView(){ (currentView==='croise'?renderCroise:renderPlanning)(); }
 
 function changeWeek(d){
   weekStart=new Date(weekStart); weekStart.setDate(weekStart.getDate()+d*7);

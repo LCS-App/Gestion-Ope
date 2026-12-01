@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/app.css?v=20261201a">
+<link rel="stylesheet" href="css/app.css?v=20261201b">
 </head>
 <body>
 
@@ -67,7 +67,6 @@
 
   <div class="header-actions">
     <span id="sync-status" style="font-size:11px;color:var(--text3);opacity:0;transition:opacity .3s;margin-right:6px"></span>
-    <select id="demo-profil-select" class="demo-select" style="display:none" onchange="demoSetProfil(this.value)" title="Démo : voir le planning selon le profil"></select>
     <span id="user-info" style="font-size:12px;color:var(--text2);margin-right:8px;max-width:140px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap"></span>
     <button onclick="openExport()" title="Extraire des données (plannings, absences, heures sup.)" style="height:32px;padding:0 12px;border-radius:var(--radius-sm);border:1px solid var(--border);background:var(--white);color:var(--text2);font-size:12px;font-weight:600;cursor:pointer;display:flex;align-items:center;gap:6px;margin-right:6px">
       <svg viewBox="0 0 24 24" style="width:1em;height:1em;vertical-align:-0.14em;display:inline-block;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round"><path d="M12 15V4M8.5 7.5L12 4l3.5 3.5"/><path d="M5 13v6a1 1 0 001 1h12a1 1 0 001-1v-6"/></svg> Extraire
@@ -157,10 +156,6 @@
     <button class="nav-btn" onclick="showView('tournees')" id="nav-tournees">
       <svg viewBox="0 0 24 24" style="width:1em;height:1em;vertical-align:-0.14em;display:inline-block;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round"><circle cx="6" cy="6.5" r="2.4"/><circle cx="18" cy="17.5" r="2.4"/><path d="M8.4 6.5H15a3 3 0 010 6H9a3 3 0 000 6h6.6"/></svg>
       <span class="tooltip">Tournées</span>
-    </button>
-    <button class="nav-btn" onclick="showView('profil')" id="nav-profil" style="display:none">
-      <svg viewBox="0 0 24 24" style="width:1em;height:1em;vertical-align:-0.14em;display:inline-block;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round"><rect x="3" y="4.5" width="18" height="16.5" rx="2.5"/><path d="M3 9.5h18M8 2.5v4M16 2.5v4"/><circle cx="12" cy="15.5" r="2.4"/></svg>
-      <span class="tooltip">Mon planning (démo)</span>
     </button>
     <button class="nav-btn" onclick="showView('affect')" id="nav-affect" style="display:none">
       <svg viewBox="0 0 24 24" style="width:1em;height:1em;vertical-align:-0.14em;display:inline-block;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round"><rect x="4" y="4" width="7" height="7" rx="1.6"/><rect x="13" y="4" width="7" height="7" rx="1.6"/><rect x="4" y="13" width="7" height="7" rx="1.6"/><rect x="13" y="13" width="7" height="7" rx="1.6"/></svg>
@@ -420,13 +415,6 @@
       </div>
     </div>
 
-    <!-- ── DÉMO : PLANNING PAR PROFIL ────── -->
-    <div class="view" id="view-profil">
-      <div class="view-page" style="max-width:1240px">
-        <div id="profil-body"></div>
-      </div>
-    </div>
-
     <!-- ── PLANNING AGENTS ───────────────── -->
     <div class="view" id="view-affect">
       <div class="view-page">
@@ -469,41 +457,40 @@
 <div id="toast"></div>
 
 <!-- Scripts : ordre de chargement significatif (globaux partagés) -->
-<script src="js/core/auth-storage.js?v=20261201a"></script>
-<script src="js/core/dataverse.js?v=20261201a"></script>
-<script src="js/core/store.js?v=20261201a"></script>
-<script src="js/core/seed.js?v=20261201a"></script>
-<script src="js/core/utils.js?v=20261201a"></script>
-<script src="js/ui/navigation.js?v=20261201a"></script>
-<script src="js/ui/panel.js?v=20261201a"></script>
-<script src="js/ui/semaine.js?v=20261201a"></script>
-<script src="js/metier/absences-socle.js?v=20261201a"></script>
-<script src="js/vues/croise.js?v=20261201a"></script>
-<script src="js/vues/planning.js?v=20261201a"></script>
-<script src="js/panels/absence.js?v=20261201a"></script>
-<script src="js/panels/remplacer.js?v=20261201a"></script>
-<script src="js/vues/absences.js?v=20261201a"></script>
-<script src="js/vues/historique.js?v=20261201a"></script>
-<script src="js/vues/evenements-pointage.js?v=20261201a"></script>
-<script src="js/vues/agents.js?v=20261201a"></script>
-<script src="js/vues/sites.js?v=20261201a"></script>
-<script src="js/metier/couverture.js?v=20261201a"></script>
-<script src="js/vues/clients.js?v=20261201a"></script>
-<script src="js/vues/journal-client.js?v=20261201a"></script>
-<script src="js/vues/tournees.js?v=20261201a"></script>
-<script src="js/vues/affectations.js?v=20261201a"></script>
-<script src="js/ui/ajouter-menu.js?v=20261201a"></script>
-<script src="js/metier/exceptions.js?v=20261201a"></script>
-<script src="js/panels/creneau.js?v=20261201a"></script>
-<script src="js/outils/versioning.js?v=20261201a"></script>
-<script src="js/outils/import-export.js?v=20261201a"></script>
-<script src="js/outils/partage.js?v=20261201a"></script>
-<script src="js/outils/extraction.js?v=20261201a"></script>
-<script src="js/vues/jour.js?v=20261201a"></script>
-<script src="js/vues/mois.js?v=20261201a"></script>
-<script src="js/core/demo-data.js?v=20261201a"></script>
-<script src="js/vues/demo-profils.js?v=20261201a"></script>
-<script src="js/init.js?v=20261201a"></script>
+<script src="js/core/auth-storage.js?v=20261201b"></script>
+<script src="js/core/dataverse.js?v=20261201b"></script>
+<script src="js/core/store.js?v=20261201b"></script>
+<script src="js/core/seed.js?v=20261201b"></script>
+<script src="js/core/utils.js?v=20261201b"></script>
+<script src="js/ui/navigation.js?v=20261201b"></script>
+<script src="js/ui/panel.js?v=20261201b"></script>
+<script src="js/ui/semaine.js?v=20261201b"></script>
+<script src="js/metier/absences-socle.js?v=20261201b"></script>
+<script src="js/vues/croise.js?v=20261201b"></script>
+<script src="js/vues/planning.js?v=20261201b"></script>
+<script src="js/panels/absence.js?v=20261201b"></script>
+<script src="js/panels/remplacer.js?v=20261201b"></script>
+<script src="js/vues/absences.js?v=20261201b"></script>
+<script src="js/vues/historique.js?v=20261201b"></script>
+<script src="js/vues/evenements-pointage.js?v=20261201b"></script>
+<script src="js/vues/agents.js?v=20261201b"></script>
+<script src="js/vues/sites.js?v=20261201b"></script>
+<script src="js/metier/couverture.js?v=20261201b"></script>
+<script src="js/vues/clients.js?v=20261201b"></script>
+<script src="js/vues/journal-client.js?v=20261201b"></script>
+<script src="js/vues/tournees.js?v=20261201b"></script>
+<script src="js/vues/affectations.js?v=20261201b"></script>
+<script src="js/ui/ajouter-menu.js?v=20261201b"></script>
+<script src="js/metier/exceptions.js?v=20261201b"></script>
+<script src="js/panels/creneau.js?v=20261201b"></script>
+<script src="js/outils/versioning.js?v=20261201b"></script>
+<script src="js/outils/import-export.js?v=20261201b"></script>
+<script src="js/outils/partage.js?v=20261201b"></script>
+<script src="js/outils/extraction.js?v=20261201b"></script>
+<script src="js/vues/jour.js?v=20261201b"></script>
+<script src="js/vues/mois.js?v=20261201b"></script>
+<script src="js/core/demo-data.js?v=20261201b"></script>
+<script src="js/init.js?v=20261201b"></script>
 
 <!-- ══ MODAL EXTRACTION ════════════════════════════════════════ -->
 <div id="export-modal" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,.6); z-index:1000; align-items:center; justify-content:center;" onclick="if(event.target===this) closeExport()">

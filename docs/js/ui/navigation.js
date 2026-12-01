@@ -17,7 +17,7 @@ function showView(v){
   }
 
   const isPlanning = v==='planning';
-  const showWeek = v==='planning'||v==='croise'||v==='profil';
+  const showWeek = v==='planning'||v==='croise';
   document.getElementById('header-week-section').style.display = showWeek?'flex':'none';
   document.getElementById('header-mois-section').style.display = v==='mois'?'flex':'none';
   document.getElementById('header-filters').style.display = (isPlanning||v==='mois')?'flex':'none';
@@ -30,8 +30,7 @@ function showView(v){
     historique:renderHistorique,pointage:renderPointage,
     agents:renderAgents,sites:renderSites,affect:renderAffect,
     jour:renderJour,tournees:renderTournees,croise:renderCroise,mois:renderMois,evenements:renderEvenements,
-    partage:renderPartage,clients:renderClients,
-    profil:(typeof renderProfil==='function'?renderProfil:null)
+    partage:renderPartage,clients:renderClients
   };
   renders[v]?.();
 }

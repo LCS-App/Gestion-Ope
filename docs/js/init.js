@@ -9,7 +9,7 @@ window.addEventListener('DOMContentLoaded', function(){
     showLoginScreen(false);
     if(iframed && location.hash!=='#demo'){ const b=document.getElementById('demo-banner'); if(b) b.style.display='block'; }
     demoLoad(); // jeu fictif réduit (js/core/demo-data.js), dates relatives à la semaine en cours
-    migrateTournees(); migrateAgentTypes(); migrateNomPrenom(); _cliDemoSeed(); updateAbsenceBadge(); demoInitUI(); showView('planning');
+    migrateTournees(); migrateAgentTypes(); migrateNomPrenom(); _cliDemoSeed(); updateAbsenceBadge(); showView('planning');
   } else {
     showLoginScreen(true);
   }
