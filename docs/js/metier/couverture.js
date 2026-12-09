@@ -57,7 +57,7 @@ function _siteCoveredIntervals(siteId,date){
     effectiveShifts(ag.id,dateStr,dayAffecs).forEach(s=>{
       if(s.siteId!==siteId) return;
       if(!couvreAccueil(ag,s)) return;
-      if(ab && s.afId && !_replFor(ab, s.afId+'@'+dateStr)) return; // absent et non remplacé
+      if(ab && s.afId && _absConcerne(ab,s.afId) && !_replFor(ab, s.afId+'@'+dateStr)) return; // absent et non remplacé
       out.push([_mins(s.debut),_mins(s.fin)]);
     });
   });
@@ -254,7 +254,9 @@ function buildPanelCouvrir(body,footer,raw){
   const libres=[], occupes=[];
   ga().filter(a=>!a.inactif && estAgentAccueil(a)).forEach(a=>{
     const ab=gab().find(x=>x.agentId===a.id && _absCoversDate(x,date));
-    const busy = ab ? {type:'absence'} : _croiseBusy(a.id,date,hd,hf,null);
+    // Absence sur certains créneaux seulement : absent uniquement si un créneau concerné chevauche celui à couvrir
+    const _abHit = ab && (!(ab.creneauxExclus&&ab.creneauxExclus.length) || gaf().some(af=>af.agentId===a.id && _affActiveOn(af,date) && _absConcerne(ab,af.id) && _timeOverlap(hd,hf,af.debut,af.fin)));
+    const busy = _abHit ? {type:'absence'} : _croiseBusy(a.id,date,hd,hf,null);
     (busy?occupes:libres).push({a,busy});
   });
   const row=({a,busy})=>{

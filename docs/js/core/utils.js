@@ -35,3 +35,6 @@ function fillSel(id,items,ph=''){
   items.forEach(i=>el.innerHTML+=`<option value="${_escA(i.v)}">${_escH(String(i.l))}`);
 }
 
+/* Absence sur certains créneaux seulement (demi-journée) : ab.creneauxExclus = ids des affectations NON concernées
+   (l'agent les assure malgré l'absence). Vide ou absent = tous les créneaux de la journée sont concernés. */
+function _absConcerne(ab, afId){ return !!ab && !(Array.isArray(ab.creneauxExclus) && ab.creneauxExclus.includes(afId)); }

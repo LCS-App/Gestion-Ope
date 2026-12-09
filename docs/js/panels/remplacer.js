@@ -76,7 +76,7 @@ function _sameDay(a,b){ return a.getFullYear()===b.getFullYear()&&a.getMonth()==
 function _absenceShifts(absence){
   const shifts=[]; const afs=gaf().filter(a=>a.agentId===absence.agentId);
   _replDateRange(absence.dateDebut,absence.dateFin).forEach(date=>{
-    afs.forEach(af=>{ if(_affActiveOn(af,date)) shifts.push({date:new Date(date),debut:af.debut,fin:af.fin,pause:af.pause||0,siteId:af.siteId,afId:af.id}); });
+    afs.forEach(af=>{ if(_affActiveOn(af,date) && _absConcerne(absence,af.id)) shifts.push({date:new Date(date),debut:af.debut,fin:af.fin,pause:af.pause||0,siteId:af.siteId,afId:af.id}); });
   });
   return shifts;
 }
@@ -99,7 +99,7 @@ function _absenceBlocks(ab){
   const out=[];
   const afs=gaf().filter(a=>a.agentId===ab.agentId);
   _replDateRange(ab.dateDebut,ab.dateFin).forEach(date=>{
-    afs.forEach(af=>{ if(_affActiveOn(af,date)) out.push({key:_blockKey(af.id,date), afId:af.id, date:new Date(date), siteId:af.siteId, debut:af.debut, fin:af.fin, pause:af.pause||0}); });
+    afs.forEach(af=>{ if(_affActiveOn(af,date) && _absConcerne(ab,af.id)) out.push({key:_blockKey(af.id,date), afId:af.id, date:new Date(date), siteId:af.siteId, debut:af.debut, fin:af.fin, pause:af.pause||0}); });
   });
   out.sort((a,b)=> a.date-b.date || _mins(a.debut)-_mins(b.debut));
   return out;

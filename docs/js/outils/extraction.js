@@ -52,8 +52,9 @@ function computeAgentDays(agentId, start, end){
     const eff=effectiveShifts(agentId, dateStr, dayAff);
     let shifts=[];
     if(eff.length){
-      const abs=gab().find(ab=>ab.agentId===agentId && _absCoversDate(ab, cur));
+      const abs0=gab().find(ab=>ab.agentId===agentId && _absCoversDate(ab, cur));
       shifts=eff.map(a=>{
+        const abs=(abs0 && _absConcerne(abs0, a.afId||a.id)) ? abs0 : null; // absence sur certains créneaux seulement
         let status='present', note='';
         if(abs){ status=abs.remplacantId?'remplace':'absent'; note=abs.remplacantId?('Remplacé par '+agentNom(abs.remplacantId)):('Absent — '+(abs.motif||'')); }
         if(a.ex && status==='present'){ note = a.isAdd ? 'Créneau ponctuel' : 'Ajusté ce jour'; }
@@ -63,6 +64,7 @@ function computeAgentDays(agentId, start, end){
     // Créneaux couverts EN TANT QUE remplaçant (absences d'autres agents attribuées à cet agent)
     gab().filter(ab=>ab.remplacantId===agentId && _absCoversDate(ab, cur)).forEach(ab=>{
       const absAffs=gaf().filter(a=>a.agentId===ab.agentId).filter(a=>{
+        if(!_absConcerne(ab,a.id)) return false;
         if(!a.jours.includes(label)) return false;
         if(!_affInRange(a,cur)) return false;
         if(a.semaine==='A'&&!isA) return false;

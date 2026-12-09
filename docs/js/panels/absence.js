@@ -7,8 +7,11 @@ let absNeedsRepl=true;
 let editAbsId=null;
 /* Jours de la plage cochés « sans besoin de remplacement » (saisie en cours). _paSansSrc = absence dont on a chargé les jours. */
 let _paSans=new Set(), _paSansSrc;
+/* Créneaux de l'agent NON concernés par l'absence (demi-journée). _paExclSrc = absence dont on a chargé la sélection. */
+let _paExcl=new Set(), _paExclSrc;
 function buildPanelAbsence(body,footer){
-  editAbsId=null; _paSans=new Set(); _paSansSrc=undefined;
+  editAbsId=null; _paSans=new Set(); _paSansSrc=undefined; _paExcl=new Set(); _paExclSrc=undefined;
+  try{ if(typeof _dvMeta==='function') _dvMeta('lcs_absence').catch(()=>{}); }catch(e){} // précharge le schéma (contrôle de la colonne « créneaux exclus »)
   const agents=ga().filter(a=>!a.inactif).map(a=>({v:a.id,l:a.nom}));
   const today=new Date().toISOString().split('T')[0];
   body.innerHTML=`
@@ -25,6 +28,11 @@ function buildPanelAbsence(body,footer){
         <label class="form-label">Date fin</label>
         <input class="form-input" type="date" id="pa-fin">
       </div>
+    </div>
+    <div class="form-group" id="pa-cren-section" style="display:none">
+      <label class="form-label">Créneaux concernés</label>
+      <div id="pa-cren"></div>
+      <div style="font-size:11px;color:var(--text3);margin-top:4px;line-height:1.4">Tous les créneaux sont concernés par défaut. Décochez ceux que l'agent assure malgré tout (ex. absent le matin seulement : décochez l'après-midi).</div>
     </div>
     <div class="form-group">
       <label class="form-label">Motif</label>
@@ -47,10 +55,6 @@ function buildPanelAbsence(body,footer){
         <div style="font-size:11px;color:var(--text3);margin-top:6px;line-height:1.4">Cochez les jours de la plage qui n'ont pas à être couverts. L'absence reste enregistrée sur toute la période.</div>
       </div>
       <div class="form-group">
-        <label class="form-label">Créneaux concernés</label>
-        <div id="pa-creneaux" style="font-size:12px;color:var(--text3)">Sélectionnez un agent</div>
-      </div>
-      <div class="form-group">
         <label class="form-label">Remplaçant</label>
         <input class="form-input" type="text" id="pa-rempl-search" placeholder="Rechercher un remplaçant…" autocomplete="off" oninput="_filterSelectOptions('pa-rempl',this.value)" style="margin-bottom:6px">
         <select class="form-input" id="pa-rday" onchange="refreshPaRempl()" style="display:none;margin-bottom:6px"></select>
@@ -66,16 +70,7 @@ function buildPanelAbsence(body,footer){
   fillSel('pa-agent',agents,'Choisir un agent');
   refreshPaRempl();
 
-  document.getElementById('pa-agent').addEventListener('change',function(){
-    const afs=gaf().filter(af=>af.agentId===this.value);
-    const el=document.getElementById('pa-creneaux');
-    if(!afs.length){ el.textContent='Aucune affectation trouvée'; }
-    else el.innerHTML=afs.map(af=>`<div class="affect-row" style="margin-bottom:4px">
-      <div class="affect-dot"></div>
-      <div style="font-size:12px"><strong>${siteNom(af.siteId)}</strong> — ${af.jours.join('+')} ${af.debut}–${af.fin}</div>
-    </div>`).join('');
-    refreshPaRempl();
-  });
+  document.getElementById('pa-agent').addEventListener('change',function(){ _paExclSrc=undefined; refreshPaRempl(); });
   ['pa-debut','pa-fin'].forEach(id=>document.getElementById(id)?.addEventListener('change',refreshPaRempl));
 
   absNeedsRepl=true;
@@ -84,13 +79,42 @@ function buildPanelAbsence(body,footer){
     <button class="btn btn-primary" onclick="saveAbsence()">Enregistrer</button>`;
 }
 
+/* Créneaux (affectations) de l'agent actifs au moins un jour de la plage saisie. */
+function _paCrens(){
+  const agentId=document.getElementById('pa-agent')?.value||'';
+  const debut=document.getElementById('pa-debut')?.value||'';
+  const fin=document.getElementById('pa-fin')?.value||'';
+  if(!agentId) return [];
+  const days=debut?_replDateRange(debut,(fin&&fin>=debut)?fin:debut):[];
+  return gaf().filter(af=>af.agentId===agentId && (!days.length || days.some(d=>_affActiveOn(af,d))))
+    .sort((a,b)=>_mins(a.debut)-_mins(b.debut)||(a.jours||[]).join().localeCompare((b.jours||[]).join()));
+}
+/* Créneaux décochés (limités à ceux réellement proposés) */
+function _paExclIds(){ const ids=new Set(_paCrens().map(a=>a.id)); return [..._paExcl].filter(id=>ids.has(id)); }
+function refreshPaCreneaux(){
+  const sec=document.getElementById('pa-cren-section'), box=document.getElementById('pa-cren'); if(!sec||!box) return;
+  // En modification : on reprend les créneaux exclus déjà enregistrés (une seule fois)
+  if(_paExclSrc!==(editAbsId||null)){
+    _paExclSrc=editAbsId||null;
+    const ab=editAbsId?gab().find(a=>a.id===editAbsId):null;
+    _paExcl=new Set((ab&&ab.creneauxExclus)||[]);
+  }
+  const list=_paCrens();
+  sec.style.display=list.length>1?'block':'none';
+  box.innerHTML=list.map(af=>`<label style="display:flex;align-items:center;gap:8px;font-size:12.5px;padding:5px 0;cursor:pointer"><input type="checkbox"${_paExcl.has(af.id)?'':' checked'} onchange="paToggleCren('${af.id}')"><span><strong>${_escH(siteNom(af.siteId))}</strong> — ${_escH((af.jours||[]).join('+'))} ${af.debut}–${af.fin}</span></label>`).join('');
+}
+function paToggleCren(id){
+  if(_paExcl.has(id)) _paExcl.delete(id); else _paExcl.add(id);
+  refreshPaRempl();
+}
+
 /* Jours de la plage où l'agent a un poste (c'est là que « sans remplacement » a un sens). */
 function _paRangeDays(){
   const agentId=document.getElementById('pa-agent')?.value||'';
   const debut=document.getElementById('pa-debut')?.value||'';
   const fin=document.getElementById('pa-fin')?.value||'';
   if(!agentId||!debut||!fin||fin<=debut) return [];
-  return [...new Set(_absenceBlocks({agentId,dateDebut:debut,dateFin:fin}).map(b=>_isoDate(b.date)))];
+  return [...new Set(_absenceBlocks({agentId,dateDebut:debut,dateFin:fin,creneauxExclus:_paExclIds()}).map(b=>_isoDate(b.date)))];
 }
 function refreshPaDays(){
   const sec=document.getElementById('pa-days-section'), box=document.getElementById('pa-days'); if(!sec||!box) return;
@@ -120,6 +144,7 @@ function _paSansDays(){
 
 function refreshPaRempl(){
   const sel=document.getElementById('pa-rempl'); if(!sel) return;
+  refreshPaCreneaux();
   refreshPaDays();
   const prev=sel.value;
   const agentId=document.getElementById('pa-agent')?.value||'';
@@ -130,13 +155,13 @@ function refreshPaRempl(){
   const dsel=document.getElementById('pa-rday');
   if(dsel){
     const prevDay=dsel.value;
-    const days=(agentId&&debut)?[...new Set(_absenceBlocks({agentId,dateDebut:debut,dateFin:fin||null}).map(b=>_isoDate(b.date)))].filter(iso=>!sans.includes(iso)):[];
+    const days=(agentId&&debut)?[...new Set(_absenceBlocks({agentId,dateDebut:debut,dateFin:fin||null,creneauxExclus:_paExclIds()}).map(b=>_isoDate(b.date)))].filter(iso=>!sans.includes(iso)):[];
     dsel.innerHTML='<option value="">Remplacement : toute la période</option>'+days.map(iso=>`<option value="${iso}">Seulement ${_escH(_cap(new Date(iso+'T00:00:00').toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'})))}</option>`).join('');
     dsel.style.display=days.length>1?'block':'none';
     dsel.value=days.includes(prevDay)?prevDay:'';
   }
   const onlyDay=(dsel&&dsel.style.display!=='none'&&dsel.value)||null;
-  const cands=_replOptions({agentId, dateDebut:debut, dateFin:fin||null, siteId:af?.siteId||null, onlyDay, joursSansRemplacement:sans});
+  const cands=_replOptions({agentId, dateDebut:debut, dateFin:fin||null, siteId:af?.siteId||null, onlyDay, joursSansRemplacement:sans, creneauxExclus:_paExclIds()});
   window._paConf={}; cands.forEach(c=>{ if(c.conf) window._paConf[c.v]=c.conf; });
   const free=cands.find(c=>!c.conf && c.comp) || cands.find(c=>!c.conf);
   window._paFree=free?{v:free.v,nom:free.nom,comp:free.comp}:null;
@@ -166,6 +191,11 @@ function saveAbsence(){
   if(!agentId||!debut){ toast('Agent et date requis',false); return; }
   const af=gaf().find(a=>a.agentId===agentId);
   const abs=gab();
+  // Créneaux décochés (demi-journée) : au moins un créneau doit rester concerné
+  const crAll=_paCrens(), excl=_paExclIds();
+  if(excl.length && crAll.length && excl.length>=crAll.length){ toast("Au moins un créneau doit être concerné par l'absence",false); return; }
+  if(excl.length && typeof _dvHasCol==='function' && typeof _dvMetaCache!=='undefined' && _dvMetaCache.lcs_absence && !_dvHasCol('lcs_absence','lcs_creneauxexclus')){
+    toast('Colonne « Créneaux exclus » absente de Dataverse : exécutez dataverse/colonne-creneaux-exclus.js avant',false); return; }
   const replId=document.getElementById('pa-rempl')?.value||null;
   let sans=_paSansDays();
   let needs=absNeedsRepl;
@@ -181,7 +211,8 @@ function saveAbsence(){
     remplacantId:rempl||null,
     siteId:af?.siteId||null,
     notes:document.getElementById('pa-notes').value,
-    joursSansRemplacement:sans.length?sans:undefined
+    joursSansRemplacement:sans.length?sans:undefined,
+    creneauxExclus:excl.length?excl:undefined
   };
   const dsel=document.getElementById('pa-rday');
   const onlyDay=(rempl&&dsel&&dsel.style.display!=='none'&&dsel.value)||null;

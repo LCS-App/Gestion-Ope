@@ -174,7 +174,7 @@ function convert(R){
     agents:R.agent.filter(a=>a.statecode!==1&&(F(a,'lcs_type')!=='Siège'||/^(AUGRAUD|BULTEZ|PERRAUDIN|DELINEAU|GARCIA|BIWOLÉ BIWOLÉ|DUVERGER)$/i.test(V(a,'lcs_nom')))).map(a=>({id:a.lcs_agentid,nom:[V(a,'lcs_prenom'),V(a,'lcs_nom')].filter(Boolean).join(' '),mails:[V(a,'lcs_mailpro'),V(a,'lcs_mailperso')].map(m=>m.trim().toLowerCase()).filter(Boolean)})),
     sites:Object.fromEntries(R.site.map(s=>[s.lcs_siteid,V(s,'lcs_nom')])),
     affec:R.affectation.filter(f=>f.statecode!==1).map(f=>({id:f.lcs_affectationid,agentId:L(f,'lcs_agent'),siteId:L(f,'lcs_site'),jours:jours(F(f,'lcs_jours')),debut:V(f,'lcs_debut'),fin:V(f,'lcs_fin'),semaine:F(f,'lcs_semaine')||'Toutes',dd:dt(f,'lcs_datedebut'),df:dt(f,'lcs_datefin'),nature:NAT[F(f,'lcs_nature')]||''})),
-    absences:R.absence.filter(a=>a.statecode!==1).map(a=>({id:a.lcs_absenceid,agentId:L(a,'lcs_agent'),dd:dt(a,'lcs_datedebut'),df:dt(a,'lcs_datefin'),motif:MOTIFS[F(a,'lcs_motif')]||'Absence',remplId:L(a,'lcs_remplacant')})),
+    absences:R.absence.filter(a=>a.statecode!==1).map(a=>({id:a.lcs_absenceid,agentId:L(a,'lcs_agent'),dd:dt(a,'lcs_datedebut'),df:dt(a,'lcs_datefin'),motif:MOTIFS[F(a,'lcs_motif')]||'Absence',excl:String(a.lcs_creneauxexclus||'').split(/[\s,;]+/).filter(Boolean),remplId:L(a,'lcs_remplacant')})),
     rempl:R.remplacement.filter(r=>r.statecode!==1).map(r=>({absId:L(r,'lcs_absence'),remplId:L(r,'lcs_remplacant'),siteId:L(r,'lcs_site'),afId:L(r,'lcs_affectation'),date:dt(r,'lcs_date')})),
     except:R.exception.filter(e=>e.statecode!==1).map(e=>({agentId:L(e,'lcs_agent'),date:dt(e,'lcs_date'),type:EXT[F(e,'lcs_type')]||'mod',afId:L(e,'lcs_affectation'),siteId:L(e,'lcs_site'),debut:V(e,'lcs_debut'),fin:V(e,'lcs_fin'),nature:NAT[F(e,'lcs_nature')]||''})),
     ferm:R.fermeture.filter(f=>f.statecode!==1).map(f=>({siteId:L(f,'lcs_site'),dd:dt(f,'lcs_datedebut'),df:dt(f,'lcs_datefin')}))
@@ -192,7 +192,7 @@ function dayItems(agent,d){
     if(e&&e.type==='del')return;
     const it={debut:f.debut,fin:f.fin,siteId:f.siteId,nature:f.nature};
     if(e){it.debut=e.debut||f.debut;it.fin=e.fin||f.fin;it.siteId=e.siteId||f.siteId;it.nature=e.nature||f.nature}
-    if(ab){it.abs=ab.motif;const r=D.rempl.find(r=>r.absId===ab.id&&r.date===ds&&(!r.afId||r.afId===f.id));const rid=(r&&r.remplId)||ab.remplId;const ra=rid&&D.agents.find(x=>x.id===rid);if(ra)it.by=ra.nom}
+    if(ab&&!(ab.excl||[]).includes(f.id)){it.abs=ab.motif;const r=D.rempl.find(r=>r.absId===ab.id&&r.date===ds&&(!r.afId||r.afId===f.id));const rid=(r&&r.remplId)||ab.remplId;const ra=rid&&D.agents.find(x=>x.id===rid);if(ra)it.by=ra.nom}
     out.push(it);
   });
   ex.filter(e=>e.type==='add').forEach(e=>out.push({debut:e.debut,fin:e.fin,siteId:e.siteId,nature:e.nature}));

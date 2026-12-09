@@ -34,7 +34,7 @@ function renderAgentWeek(agentId){
     const dayAf=gaf().filter(af=>af.agentId===agentId&&(af.jours||[]).includes(label)&&_affInRange(af,d)&&_contratInRange(af.agentId,d)&&!(af.semaine==='A'&&!isA)&&!(af.semaine==='B'&&isA));
     const ab=abs.find(a=>_absCoversDate(a,d));
     const sh=[];
-    effectiveShifts(agentId,ds,dayAf).filter(s=>!(ghost&&ghost.skip&&s.afId===ghost.skip)).forEach(s=>sh.push({s,k:siteFermeLe(s.siteId,d)?'ferme':(ab?'abs':'own')}));
+    effectiveShifts(agentId,ds,dayAf).filter(s=>!(ghost&&ghost.skip&&s.afId===ghost.skip)).forEach(s=>sh.push({s,k:siteFermeLe(s.siteId,d)?'ferme':((ab&&_absConcerne(ab,s.afId||s.id))?'abs':'own')}));
     if(ghost&&ghost.jours.includes(label)&&(ghost.sem==='toutes'||(ghost.sem==='A'&&isA)||(ghost.sem==='B'&&!isA))&&(!ghost.dd||ds>=ghost.dd)&&(!ghost.df||ds<=ghost.df)) sh.push({s:{siteId:ghost.siteId,debut:ghost.debut,fin:ghost.fin},k:'ghost'});
     agentReplacementShifts(agentId,d).forEach(s=>sh.push({s,k:'repl'}));
     sh.forEach(x=>{x.a=_mins(x.s.debut);x.b=_mins(x.s.fin);}); sh.sort((p,q)=>p.a-q.a||p.b-q.b);

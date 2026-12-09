@@ -287,7 +287,7 @@ function renderPlanning(){
         }
 
 
-        if(dayAbs){
+        if(dayAbs && _absConcerne(dayAbs, s.afId||s.id)){
           const afRef=s.afId||s.id;
           const blkRepl=_replFor(dayAbs, _blockKey(afRef, day.date));
           if(blkRepl){
@@ -323,7 +323,7 @@ function renderPlanning(){
         </div>`;
       }).join('');
 
-      const addBtn = dayAbs ? '' : `<div class="day-add" title="Ajouter : créneau ponctuel ou affectation" onclick="openAddMenu(event,'${agent.id}','${dateStr}')">+</div>`;
+      const addBtn = (dayAbs && !(dayAbs.creneauxExclus&&dayAbs.creneauxExclus.length)) ? '' : `<div class="day-add" title="Ajouter : créneau ponctuel ou affectation" onclick="openAddMenu(event,'${agent.id}','${dateStr}')">+</div>`;
       return `<div class="day-cell">${evBars2}${bars}${addBtn}</div>`;
     }).join('');
 

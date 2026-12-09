@@ -100,12 +100,14 @@ function _agentMonthDay(agentId, d){
   const own=effectiveShifts(agentId, dateStr, dayAffecs);
   const repl=agentReplacementShifts(agentId, d);
   const ab=gab().find(a=>a.agentId===agentId && _absCoversDate(a,d));
+  const _isAbs=s=>!!ab && _absConcerne(ab, s.afId||s.id); // créneau concerné par l'absence
+  const absOwn=own.filter(_isAbs), abPartial=!!ab && absOwn.length>0 && absOwn.length<own.length;
   let mins=0;
-  if(!ab) own.forEach(s=>{ if(!siteFermeLe(s.siteId,d)) mins+=_shiftMin(s); });
+  own.forEach(s=>{ if(!_isAbs(s) && !siteFermeLe(s.siteId,d)) mins+=_shiftMin(s); });
   repl.forEach(s=>{ if(!siteFermeLe(s.siteId,d)) mins+=_shiftMin(s); });
   const allClosed = own.length>0 && own.every(s=>siteFermeLe(s.siteId,d));
   let status;
-  if(ab && own.length>0) status='absent'; // absence sans affectation ce jour : repos (pas de Abs ni d'alerte)
+  if(ab && own.length>0 && absOwn.length===own.length) status='absent'; // absence sans affectation ce jour : repos (pas de Abs ni d'alerte)
   else if(repl.length>0) status='remplacement';
   else if(own.length>0) status = allClosed ? 'ferme' : 'present';
   else status='repos';
@@ -113,11 +115,11 @@ function _agentMonthDay(agentId, d){
   // Blocs de l'absence pour ce jour (ex. matin / après-midi), chacun avec son propre remplaçant éventuel
   let absBlocks=null;
   if(ab){
-    absBlocks=dayAffecs.filter(af=>!siteFermeLe(af.siteId,d))
+    absBlocks=dayAffecs.filter(af=>_absConcerne(ab,af.id) && !siteFermeLe(af.siteId,d))
       .map(af=>({afId:af.id, siteId:af.siteId, debut:af.debut, fin:af.fin, remplacantId:_replFor(ab, af.id+'@'+dateStr)}))
       .sort((a,b)=>_mins(a.debut)-_mins(b.debut));
   }
-  return {weekend:false, mins, status, ab, sites, own, repl, dateStr, absBlocks};
+  return {weekend:false, mins, status, ab, abPartial, sites, own, repl, dateStr, absBlocks};
 }
 
 const _MOIS_ST={
@@ -227,7 +229,7 @@ function renderMois(){
         let title;
         if(c.status==='absent') title=`Absent (${c.ab&&c.ab.remplacantId?'remplacé par '+agentNom(c.ab.remplacantId):(dayNeeds?'sans remplaçant':'sans besoin de remplacement')})`;
         else if(c.status==='remplacement') title=`Remplacement${replFor.length?' · remplace '+replFor.join(', '):''}${c.sites&&c.sites.length?' · '+c.sites.join(', '):''}`;
-        else title = c.sites&&c.sites.length ? c.sites.join(', ') : 'Repos';
+        else title = (c.sites&&c.sites.length ? c.sites.join(', ') : 'Repos')+(c.abPartial?' · absent sur certains créneaux':'');
         const clickableNormal = c.status!=='repos';
         const cellClickable = moisSelMode || clickableNormal;
         const selInRange = moisSelMode && moisSelAgent===ag.id && moisSelStart && c.dateStr>=moisSelStart && c.dateStr<=(moisSelEnd||moisSelStart);
@@ -296,13 +298,13 @@ function openMoisPopup(agentId, ds){
     const rep=c.ab.remplacantId?agentNom(c.ab.remplacantId):null;
     const needs=_absNeedsOn(c.ab, ds);
     body+=`<div style="background:${needs?'var(--red-light)':'var(--bg)'};border:1px solid ${needs?'rgba(226,109,99,.32)':'var(--border)'};border-radius:var(--radius-sm);padding:11px 13px;margin-bottom:12px;font-size:12.5px">
-      <div style="font-weight:700;color:${needs?'var(--red)':'var(--text2)'};margin-bottom:3px">Absent ce jour</div>
+      <div style="font-weight:700;color:${needs?'var(--red)':'var(--text2)'};margin-bottom:3px">${c.abPartial?'Absent sur certains créneaux':'Absent ce jour'}</div>
       <div style="color:var(--text2)">Motif : ${_escH(c.ab.motif||'—')}</div>
       <div style="color:var(--text2)">${rep?'Remplacé par <strong>'+_escH(rep.split(' ')[0])+'</strong>':(needs?'Sans remplaçant':'Sans besoin de remplacement')}</div>
     </div>`;
   }
   const shifts=[];
-  if(!c.ab) c.own.forEach(s=>{ const closed=siteFermeLe(s.siteId,d); shifts.push(line(s.debut,s.fin,siteNom(s.siteId),closed?'Site fermé':'En poste',closed?'ferme':'present')); });
+  c.own.filter(s=>!c.ab || !_absConcerne(c.ab, s.afId||s.id)).forEach(s=>{ const closed=siteFermeLe(s.siteId,d); shifts.push(line(s.debut,s.fin,siteNom(s.siteId),closed?'Site fermé':'En poste',closed?'ferme':'present')); });
   c.repl.forEach(s=>shifts.push(line(s.debut,s.fin,siteNom(s.siteId),'Remplacement','remplacement')));
   if(shifts.length) body+=`<div>${shifts.join('')}</div>`;
   else if(!c.ab) body+=`<div style="font-size:13px;color:var(--text3);padding:14px 0;text-align:center">Repos — aucun créneau ce jour.</div>`;

@@ -28,12 +28,12 @@ function renderJour(){
   const absByAgent={}; gab().filter(ab=>_absCoversDate(ab,d)).forEach(ab=>absByAgent[ab.agentId]=ab);
 
   // Statut d'un créneau pour ce jour : remplaçant du bloc, et besoin réel de remplacement ce jour-là
-  const _st=(a)=>{ const ab=absByAgent[a.agentId]; if(!ab) return {ab:null,repl:null,needs:false}; return {ab, repl:_replFor(ab,a.id+'@'+dateStr), needs:_absNeedsOn(ab,dateStr)}; };
+  const _st=(a)=>{ const ab=absByAgent[a.agentId]; if(!ab || !_absConcerne(ab,a.id)) return {ab:null,repl:null,needs:false}; return {ab, repl:_replFor(ab,a.id+'@'+dateStr), needs:_absNeedsOn(ab,dateStr)}; };
 
   const groups={}; affs.forEach(a=>{ (groups[a.siteId]=groups[a.siteId]||[]).push(a); });
   const siteIds=Object.keys(groups).sort((x,y)=>siteNom(x).localeCompare(siteNom(y)));
 
-  const absCount=affs.filter(a=>absByAgent[a.agentId]).length;
+  const absCount=affs.filter(a=>absByAgent[a.agentId] && _absConcerne(absByAgent[a.agentId],a.id)).length;
   const sansRempl=affs.filter(a=>{ const s=_st(a); return s.ab&&s.needs&&!s.repl; }).length;
   const st_=(val,color,label)=>`<div class="card" style="flex:1;min-width:120px;display:flex;align-items:center;gap:10px;padding:10px 14px"><div style="font-size:22px;font-weight:800;color:${color};line-height:1">${val}</div><div style="font-size:11px;color:var(--text2);line-height:1.2">${label}</div></div>`;
   document.getElementById('jour-stats').innerHTML=

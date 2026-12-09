@@ -99,6 +99,8 @@ function dvToApp(R){
     if(legacyIgn) o._ignLegacy=true; // marqueur : lcs_ignoree encore à true en base, remis à false à la prochaine écriture
     /* Jours « sans besoin de remplacement » au milieu d'une plage (colonne lcs_jourssansremplacement : dates ISO séparées par des virgules) */
     const js=String(V(a,'lcs_jourssansremplacement')||'').split(/[\s,;]+/).filter(d=>/^\d{4}-\d\d-\d\d$/.test(d)); if(js.length) o.joursSansRemplacement=js;
+    /* Créneaux (affectations) NON concernés par l'absence — demi-journée (colonne lcs_creneauxexclus : GUID d'affectations séparés par des virgules) */
+    const ce=String(V(a,'lcs_creneauxexclus')||'').split(/[\s,;]+/).filter(Boolean).map(g=>id(g)); if(ce.length) o.creneauxExclus=ce;
     const rs=remplAbs[a.lcs_absenceid]||[];
     if(rs.length){ const g={}; rs.forEach(r=>{ const af=id(LK(r,'lcs_affectation')); (g[af]=g[af]||[]).push(r); }); o.remplacants={};
       Object.entries(g).forEach(([af,list])=>{ const rem=new Set(list.map(r=>LK(r,'lcs_remplacant')));
@@ -290,7 +292,9 @@ const _DVL = {
         /* lcs_ignoree n'est plus utilisée : toujours false (l'ancien « ignoré » est devenu aremplacer=false) */
         lcs_ignoree:false, lcs_notes:a.notes||'',
         /* Jours « sans remplacement » : écrits seulement si la colonne existe (dataverse/colonne-jours-sans-remplacement.js) */
-        lcs_jourssansremplacement:_dvHasCol('lcs_absence','lcs_jourssansremplacement') ? (a.joursSansRemplacement||[]).join(',') : undefined },
+        lcs_jourssansremplacement:_dvHasCol('lcs_absence','lcs_jourssansremplacement') ? (a.joursSansRemplacement||[]).join(',') : undefined,
+        /* Créneaux exclus (demi-journée) : GUID des affectations, colonne créée par dataverse/colonne-creneaux-exclus.js */
+        lcs_creneauxexclus:_dvHasCol('lcs_absence','lcs_creneauxexclus') ? (a.creneauxExclus||[]).map(x=>_dvG['affec:'+x]||'').filter(Boolean).join(',') : undefined },
       ch:[ { ent:'lcs_remplacement', fk:'lcs_absence', match:/^go:[^:|]+:[^:|]+:\d{4}-\d\d-\d\d$/, rows } ] }; },
   rempl: r => { const ab=gab().find(a => a.agentId===r.agentAbsentId && a.dateDebut<=r.date && r.date<=(a.dateFin||a.dateDebut));
     return { f:{ lcs_libelle:agentNom(r.remplacantId)+' remplace '+agentNom(r.agentAbsentId)+' · '+r.date, lcs_absence:ab ? _dvRef('absences',ab.id) : '', lcs_affectation:_dvRef('affec',r.afId),

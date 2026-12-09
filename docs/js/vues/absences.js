@@ -110,6 +110,7 @@ function renderAbsences(){
           <span style="font-weight:700;font-size:14px">${_escH(agentNom(a.agentId))}</span>
           ${badge}
           <span class="badge badge-gray">${_escH(a.motif)}</span>
+          ${(a.creneauxExclus&&a.creneauxExclus.length)?'<span class="badge badge-gray" title="Seuls certains créneaux de la journée sont concernés">Créneaux ciblés</span>':''}
         </div>
         <div style="font-size:12px;color:var(--text2)">
           <svg viewBox="0 0 24 24" style="width:1em;height:1em;vertical-align:-0.14em;display:inline-block;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round"><rect x="3" y="4.5" width="18" height="16.5" rx="2.5"/><path d="M3 9.5h18M8 2.5v4M16 2.5v4"/></svg> ${fmtDate(a.dateDebut)}${a.dateFin?' → '+fmtDate(a.dateFin):''}${nSans&&!sans?` · <span title="${_escA((a.joursSansRemplacement||[]).map(_dFr).join(', '))}">${nSans} jour${nSans>1?'s':''} sans remplacement</span>`:''}${inlineLoc}${a.notes?' · '+a.notes:''}
