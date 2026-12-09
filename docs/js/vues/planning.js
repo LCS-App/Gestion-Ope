@@ -240,17 +240,6 @@ function renderPlanning(){
       const evBars=mkEv(evConf);
       if(shifts.length===0) return evBars ? `<div class="day-cell">${evBars}<div class="day-add" title="Ajouter : créneau ponctuel ou affectation" onclick="openAddMenu(event,'${agent.id}','${dateStr}')">+</div></div>` : `<div class="day-cell"><div class="day-empty" title="Ajouter : créneau ponctuel ou affectation" onclick="openAddMenu(event,'${agent.id}','${dateStr}')">+</div></div>`;
 
-      shifts.forEach(s=>{ if(!siteFermeLe(s.siteId, day.date)) wkMin+=_shiftMin(s); });
-      const conflictIds=new Set();
-      const _openSh = sh => !siteFermeLe(sh.siteId, day.date);
-      for(let i=0;i<shifts.length;i++)for(let j=i+1;j<shifts.length;j++){
-        if(!_openSh(shifts[i])||!_openSh(shifts[j])) continue; // un créneau sur site fermé ne crée pas de conflit
-        if(_mins(shifts[i].debut)<_mins(shifts[j].fin) && _mins(shifts[j].debut)<_mins(shifts[i].fin)){ conflictIds.add(shifts[i].id); conflictIds.add(shifts[j].id); }
-      }
-
-      const evCf=new Set(evConf);
-      evT.forEach(e=>shifts.forEach(s=>{ if(_openSh(s)&&_mins(e.debut)<_mins(s.fin)&&_mins(s.debut)<_mins(e.fin)){ conflictIds.add(s.id); evCf.add(e.id); } }));
-      const evBars2=mkEv(evCf);
 
       // Absence ce jour ?
       const dayAbs=absences.find(ab=>{
@@ -260,6 +249,23 @@ function renderPlanning(){
         const e=ab.dateFin?new Date(ab.dateFin+'T23:59:59'):new Date(ab.dateDebut+'T23:59:59');
         return d>=s&&d<=e;
       });
+      // Créneau « libéré » : poste récurrent de l'agent couvert par l'absence (remplacé ou à remplacer).
+      // L'agent n'y est plus : pas de conflit, et le temps est déduit du total semaine dès qu'il a une autre activité ce jour-là
+      // (créneau ponctuel, remplacement ou événement horaire). Absence seule (maladie, congés) : comptée comme avant.
+      const _isFreed = sh => !!dayAbs && !sh.rempl && !sh.isAdd && _absConcerne(dayAbs, sh.afId||sh.id);
+      const _autreActivite = shifts.some(sh=>sh.isAdd||sh.rempl) || evT.length>0;
+      shifts.forEach(s=>{ if(!siteFermeLe(s.siteId, day.date) && !(_autreActivite && _isFreed(s))) wkMin+=_shiftMin(s); });
+      const conflictIds=new Set();
+      const _openSh = sh => !siteFermeLe(sh.siteId, day.date) && !_isFreed(sh);
+      for(let i=0;i<shifts.length;i++)for(let j=i+1;j<shifts.length;j++){
+        if(!_openSh(shifts[i])||!_openSh(shifts[j])) continue; // un créneau sur site fermé ne crée pas de conflit
+        if(_mins(shifts[i].debut)<_mins(shifts[j].fin) && _mins(shifts[j].debut)<_mins(shifts[i].fin)){ conflictIds.add(shifts[i].id); conflictIds.add(shifts[j].id); }
+      }
+
+      const evCf=new Set(evConf);
+      evT.forEach(e=>shifts.forEach(s=>{ if(_openSh(s)&&_mins(e.debut)<_mins(s.fin)&&_mins(s.debut)<_mins(e.fin)){ conflictIds.add(s.id); evCf.add(e.id); } }));
+      const evBars2=mkEv(evCf);
+
 
       const bars=shifts.map(s=>{
         const nom=siteNom(s.siteId);
@@ -287,7 +293,7 @@ function renderPlanning(){
         }
 
 
-        if(dayAbs && _absConcerne(dayAbs, s.afId||s.id)){
+        if(_isFreed(s)){
           const afRef=s.afId||s.id;
           const blkRepl=_replFor(dayAbs, _blockKey(afRef, day.date));
           if(blkRepl){
@@ -323,7 +329,7 @@ function renderPlanning(){
         </div>`;
       }).join('');
 
-      const addBtn = (dayAbs && !(dayAbs.creneauxExclus&&dayAbs.creneauxExclus.length)) ? '' : `<div class="day-add" title="Ajouter : créneau ponctuel ou affectation" onclick="openAddMenu(event,'${agent.id}','${dateStr}')">+</div>`;
+      const addBtn = `<div class="day-add" title="Ajouter : créneau ponctuel ou affectation" onclick="openAddMenu(event,'${agent.id}','${dateStr}')">+</div>`;
       return `<div class="day-cell">${evBars2}${bars}${addBtn}</div>`;
     }).join('');
 
