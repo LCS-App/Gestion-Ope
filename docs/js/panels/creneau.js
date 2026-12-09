@@ -168,6 +168,10 @@ function absenceDepuisCreneau(agentId, dateStr, siteId){
     if(dt) dt.value=dateStr;
     const dtf=document.getElementById('pa-fin');
     if(dtf) dtf.value=dateStr;
+    // Les dates viennent d'être posées par script (pas d'événement « change ») :
+    // sans ce recalcul, la liste des remplaçants et les conflits « occupé » restent
+    // calculés sur la date par défaut (aujourd'hui) au lieu du jour du créneau.
+    if(typeof refreshPaRempl==='function') refreshPaRempl();
   },50);
 }
 
