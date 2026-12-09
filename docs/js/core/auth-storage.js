@@ -26,7 +26,8 @@ const RESPONSABLES = [
   'ines.bultez@conciergerie-solidaire.fr',
   'charlotte.delineau@conciergerie-solidaire.fr',
   'quentin.renaud@conciergerie-solidaire.fr',
-  'ilana.auque@conciergerie-solidaire.fr'
+  'ilana.auque@conciergerie-solidaire.fr',
+   'amandine.lavoisier@conciergerie-solidaire.fr'
 ];
 function afterAuth(account){
   const mail=((account&&account.username)||'').trim().toLowerCase();
